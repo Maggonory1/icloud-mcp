@@ -20,13 +20,17 @@ class Settings:
     token: str
     state: str
     writes: bool
+    notes: bool = False
+    photos: bool = False
+    send: bool = False
 
     @classmethod
     def load(cls):
         username = os.getenv("ICLOUD_USERNAME", "")
         return cls(username, secret("ICLOUD_APP_PASSWORD"), os.getenv("ICLOUD_MAIL_USERNAME", username),
                    secret("MCP_TOKEN"), os.getenv("ICLOUD_STATE_DIR", "/data"),
-                   os.getenv("ICLOUD_ENABLE_WRITES", "false").lower() == "true")
+                   *(os.getenv("ICLOUD_ENABLE_" + name, "false").lower() == "true"
+                     for name in ("WRITES", "NOTES", "PHOTOS", "SEND")))
 
     def require_dav(self):
         if not self.username or not self.app_password:

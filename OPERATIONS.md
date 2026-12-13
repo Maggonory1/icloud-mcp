@@ -4,6 +4,8 @@
 
 ## Check the service
 
+For an [installer profile](FEATURES.md), substitute its directory and port throughout this guide. For example, use `/opt/icloud-mcp-work` and `8766` for a work profile on port 8766. All operations apply to the selected profile only.
+
 ```bash
 cd /opt/icloud-mcp
 docker compose config -q
@@ -24,7 +26,10 @@ Expect `{"status":"ok"}` from `/health` and `401` from `/mcp` without a token. T
 | `Permission denied` | Run `stat -c '%u %a %n' secrets/*`. On a standard installation, expect owner 10001 and mode 400. Keep secrets inaccessible to other users |
 | Mail fails while Calendar works | Check `ICLOUD_MAIL_USERNAME` and outbound IMAP connectivity on TCP port 993 |
 | Drive or Reminders requests a login | [Renew the web session](DEPLOYMENT.md#web). Verify that Compose still mounts the original project’s `session` volume |
-| Only 12 tools appear | Duet always exposes 12 tools. For the primary client, check [write access](DEPLOYMENT.md#writes) and reconnect |
+| Only 12 tools appear | Read-only connections expose 12 base tools and up to six additional Notes and Photos tools. Check the feature flags, [write access](DEPLOYMENT.md#writes), and OAuth scope. Reconnect the client |
+| The dashboard returns a login error | Verify the HTTPS domain, forwarded Host header, and profile-specific owner key. Sign in again after 15 minutes |
+| OAuth returns an invalid callback or target | Check the exact registered redirect and the resource URL including `/mcp`. Choose automatic registration (DCR) and verify the [allowlist](FEATURES.md#oauth) |
+| SMTP delivery is unconfirmed | Verify outbound TCP 587, the full Mail address, and the app-specific password. Check whether the message was delivered before queueing it again |
 | `Contact changed` | Retrieve the latest vCard and `etag` with `contacts_get` |
 | The connection dropped during a write | Read the item again to see whether the change succeeded. Retrying immediately can create duplicates |
 
@@ -87,7 +92,7 @@ To roll back, check that your working tree is clean. Run `git switch --detach <s
 
 ## Stop or retire the service
 
-Run `docker compose stop mcp` to pause the service and `docker compose up -d --wait mcp` to start it again. To retire the connection, remove the MCP entry from each client, remove its Caddy site, and revoke the app-specific password and web session. Check whether other services rely on the same credentials before revoking them.
+Run `docker compose stop mcp` to pause the service and `docker compose up -d --wait mcp` to start it again. To retire the connection, disconnect OAuth clients in the dashboard before stopping the profile. Remove the MCP entry from each client, remove its Caddy site, and revoke the app-specific password and web session. Check whether other services rely on the same credentials before revoking them.
 
 ## Run the tests
 
@@ -100,4 +105,4 @@ python -m pip install -e '.[test]'
 python -m pytest -q
 ```
 
-The tests use synthetic data. They cover MCP authentication, separation of the Duet and primary connections, write permissions, read-only IMAP behavior, contacts, Drive paths, timestamps, and redaction of provider errors. Verify access to a live Apple Account separately.
+The tests use synthetic data and a simulated SMTP transport. They also exercise OAuth consent, PKCE, refresh rotation, revocation, profile isolation, dashboard access, and outbound mail approval. They cover MCP authentication, separation of the Duet and primary connections, write permissions, read-only IMAP behavior, contacts, Drive paths, timestamps, and redaction of provider errors. Verify access to a live Apple Account separately.

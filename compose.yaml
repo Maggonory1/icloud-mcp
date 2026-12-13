@@ -9,6 +9,9 @@ services:
       MCP_TOKEN_FILE: /run/secrets/mcp_token
       ICLOUD_STATE_DIR: /data
       ICLOUD_ENABLE_WRITES: ${ICLOUD_ENABLE_WRITES:-false}
+      ICLOUD_ENABLE_NOTES: ${ICLOUD_ENABLE_NOTES:-false}
+      ICLOUD_ENABLE_PHOTOS: ${ICLOUD_ENABLE_PHOTOS:-false}
+      ICLOUD_ENABLE_SEND: ${ICLOUD_ENABLE_SEND:-false}
       MCP_ALLOWED_HOSTS: ${MCP_DOMAIN:-localhost},localhost:*,127.0.0.1:*
     secrets:
       - icloud_app_password
@@ -18,7 +21,7 @@ services:
     expose:
       - "8000"
     ports:
-      - "127.0.0.1:8765:8000"
+      - "127.0.0.1:${MCP_PORT:-8765}:8000"
     read_only: true
     tmpfs:
       - /tmp:size=32m,mode=1777

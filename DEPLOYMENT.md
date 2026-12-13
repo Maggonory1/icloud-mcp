@@ -2,14 +2,14 @@
 
 [Home](README.md) · [Tool reference](TOOLS.md) · [Troubleshooting](OPERATIONS.md)
 
-[Account setup](#account) · [Drive and Reminders](#web) · [SSH](#ssh) · [Duet](#duet) · [Primary HTTPS endpoint](#https) · [Write access](#writes)
+[Optional features and multiple accounts](FEATURES.md) · [Account setup](#account) · [Drive and Reminders](#web) · [SSH](#ssh) · [Duet](#duet) · [Primary HTTPS endpoint](#https) · [Write access](#writes)
 
 <a id="account"></a>
 ## 1. Prepare the server and Apple Account
 
 Install [Docker Engine and Compose](https://docs.docker.com/engine/install/), Git, Bash, OpenSSL, and curl. These instructions assume a standard Linux Docker installation and administrator privileges. If you use rootless Docker or UID remapping, adjust file ownership for your environment. Apple services require outbound HTTPS and IMAP over TLS on TCP ports 443 and 993. Keep inbound ports 8765 and 8000 closed.
 
-If you already followed the [quick start](README.md), skip the initial setup commands. For a new installation, run the following on the server.
+If you already installed the server, skip initial setup. The manual examples use `/opt/icloud-mcp` and port `8765`. Substitute your profile directory and port if you used the [installer](FEATURES.md). For a new installation, run the following on the server.
 
 ```bash
 docker compose version
@@ -41,7 +41,7 @@ A response of `{"status":"ok"}` confirms that the MCP process is running. After 
 **If the account owner will sign in later**, an administrator can run `bash scripts/bootstrap.sh` on a fresh installation to start the server without Apple credentials. The account owner can then run `bash scripts/connect-account.sh` once from the project directory. It combines initial credential setup with the web login below. For an existing installation, follow the [credential rotation instructions](OPERATIONS.md).
 
 <a id="web"></a>
-## 2. Sign in for Drive and Reminders
+## 2. Sign in for Drive, Reminders, Notes, and Photos
 
 Use an interactive terminal on a trusted server. The service stops briefly so only one process can write to the session. The exit trap restarts the service even if login fails.
 
@@ -88,7 +88,7 @@ env = { PROGRAMDATA = 'C:\ProgramData', PROGRAMFILES = 'C:\Program Files', COMSP
 <a id="duet"></a>
 ## 4. Set up a dedicated read-only HTTPS endpoint for Claude Duet
 
-The primary connection can continue to use SSH. Caddy runs on the host and serves a dedicated subdomain for remote clients. The Duet endpoint has its own token and exposes only the 12 read-only tools. Keep the primary token separate.
+The primary connection can continue to use SSH. Caddy runs on the host and serves a dedicated subdomain for remote clients. The Duet endpoint has its own token and exposes only read tools (12 by default, up to 18). If `COMPOSE_FILE` is set for the owner panel, follow the [combined configuration](FEATURES.md#dashboard) before enabling Duet. Keep the primary token separate.
 
 1. Choose a subdomain to replace `duet.example.com`. Point its DNS A record at the server. If you publish an AAAA record, verify IPv6 connectivity too. Allow Caddy to receive traffic on ports 80 and 443 for [automatic HTTPS](https://caddyserver.com/docs/automatic-https).
 2. Add `MCP_DUET_HOST=duet.example.com` to `/opt/icloud-mcp/.env` using your actual hostname. Omit `https://` and `/mcp`. Keep `MCP_DOMAIN=localhost` for the primary SSH connection.
@@ -119,7 +119,7 @@ An unauthenticated request should return `401`. The external path is `/mcp`. Cad
 5. Open the custom connector dialog in Claude. Set the name to `iCloud Read Only` and the URL to `https://duet.example.com/mcp` with your own domain. If the dialog offers **API key → Authorization Bearer**, enter only the value of `secrets/duet_mcp_token` in the secure field. If it provides custom headers instead, set `Authorization` to `Bearer <token>`. Use a trusted password manager to transfer the token.
 6. Enable the connector in a new conversation and ask, “Show the subjects of my five most recent iCloud emails.” Drive and Reminders also require the web login in section 2.
 
-If the client only offers OAuth, it cannot connect directly to this server. Never put a token in the URL. Use SSH or a client that supports Bearer headers.
+For an OAuth client, use the [primary endpoint with OAuth enabled](FEATURES.md#oauth). The dedicated Duet endpoint uses a static Bearer token. Never put a token in the URL.
 
 <a id="https"></a>
 ## 5. Expose the primary HTTPS endpoint if needed
@@ -148,10 +148,10 @@ Replace the example domain and start your client from the same terminal. Keep li
 <a id="writes"></a>
 ## 6. Enable or disable writes
 
-Set `ICLOUD_ENABLE_WRITES=true` in `.env` to enable writes. Set it back to `false` to disable them. Recreate the service after either change.
+Set `ICLOUD_ENABLE_WRITES=true` in `.env` to enable writes. To disable writes, set both `ICLOUD_ENABLE_SEND=false` and `ICLOUD_ENABLE_WRITES=false`. Recreate the service after either change.
 
 ```bash
 docker compose up -d --force-recreate --no-deps --wait mcp
 ```
 
-Reconnect your client. With writes enabled, the primary connection should expose 23 tools and Duet should still expose 12. Write access applies to Calendar, Contacts, Drive, and Reminders together. Verify the target before modifying important data. Start with a dedicated test list or folder.
+Reconnect your client. With writes enabled and optional features off, the primary connection exposes 23 tools and Duet exposes 12. Write access applies to Calendar, Contacts, Drive, Reminders, and any enabled Notes or Photos tools together. [Outbound mail](FEATURES.md#mail) requires an additional flag and browser approval. Verify the target before modifying important data. Start with a dedicated test list or folder.

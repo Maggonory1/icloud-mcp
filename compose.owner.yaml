@@ -1,0 +1,12 @@
+# Optional owner dashboard and OAuth. See FEATURES.md for configuration.
+services:
+  mcp:
+    environment:
+      MCP_OWNER_ORIGIN: https://${MCP_DOMAIN:?Set MCP_DOMAIN to the public hostname}
+      MCP_OWNER_KEY_FILE: /run/secrets/owner_key
+      MCP_OAUTH_CALLBACKS: ${MCP_OAUTH_CALLBACKS:-}
+    secrets:
+      - owner_key
+secrets:
+  owner_key:
+    file: ./secrets/owner_key

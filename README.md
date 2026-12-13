@@ -1,20 +1,32 @@
 # iCloud MCP
 
-Use Codex or Claude to read iCloud Mail, manage calendars and contacts, work with iCloud Drive files, and track reminders. This self-hosted Model Context Protocol (MCP) server runs in Docker on Linux and connects to one Apple Account. It is an independent project with no affiliation with Apple.
+Use Codex or Claude to read iCloud Mail, manage calendars and contacts, work with iCloud Drive files, track reminders, browse Photos, and read or create Notes. This self-hosted Model Context Protocol (MCP) server runs in Docker on Linux and isolates each Apple Account in its own Docker Compose project. It is an independent project with no affiliation with Apple.
 
-**[Installation and connections](DEPLOYMENT.md)** · **[All 23 tools and examples](TOOLS.md)** · **[Maintenance and troubleshooting](OPERATIONS.md)**
+**[One-command setup and optional features](FEATURES.md)** · **[Client setup](DEPLOYMENT.md)** · **[All 32 tools](TOOLS.md)** · **[Maintenance and troubleshooting](OPERATIONS.md)**
 
-| Service | Available by default | Optional write access | Authentication |
+| Service | Read access | Optional write access | Authentication |
 |---|---|---|---|
-| Mail | List folders, search headers, read messages | None | IMAP with an app-specific password |
+| Mail | List folders, search headers, read messages | Queue mail with attachments for owner approval | IMAP and SMTP with an app-specific password |
 | Calendar | List calendars and events | Create, edit, and delete events | CalDAV with an app-specific password |
 | Contacts | List address books, search and read vCards | Create, edit, and delete contacts | CardDAV with an app-specific password |
 | Drive | Browse folders and read files | Upload new files, create folders, delete items | `pyicloud` web session |
 | Reminders | List reminder lists and tasks | Create, edit, complete, and delete reminders | `pyicloud` web session |
+| Notes (opt-in) | List folders, browse and read unlocked notes | Create plain-text notes | `pyicloud` web session |
+| Photos (opt-in) | Browse albums, list assets, read small versions | Create albums | `pyicloud` web session |
 
-**New installations expose 12 read-only tools.** You can enable 11 additional write tools on the primary connection. The separate Duet connection always stays read-only. Reading mail preserves unread status. The server cannot send or delete email.
+**The base configuration exposes 12 read-only tools.** With both optional libraries enabled, it exposes 18. Enable writes to reach 31 tools, then enable the owner-approved outbox to reach 32. The separate Duet endpoint always stays read-only. Reading mail preserves unread status. Only the signed-in owner can send a queued message from the web dashboard. No tool deletes email.
 
-## Quick start
+## One-command installation
+
+On a Linux server with Docker Compose v2, Git, Bash, OpenSSL, and curl, run this command as an administrator from a directory without an existing `icloud-mcp-installer` checkout.
+
+```bash
+git clone https://github.com/Maggonory1/icloud-mcp.git icloud-mcp-installer && bash icloud-mcp-installer/scripts/install.sh personal 8765
+```
+
+The installer prompts for credentials and optional web login. It creates `/opt/icloud-mcp-personal`. Use that path in the SSH commands below and skip the manual installation. For another account, the owner dashboard, OAuth 2.1, Notes, Photos, and email attachments, see [the feature guide](FEATURES.md).
+
+## Manual installation and client setup
 
 Install Docker Engine, Docker Compose v2, Bash, Git, OpenSSL, and curl on a Linux server. The commands below assume an administrator account with Docker access and a new installation directory. A desktop client connecting over SSH needs no public domain.
 
@@ -55,13 +67,14 @@ claude mcp add --scope user --transport stdio icloud -- ssh -T -o BatchMode=yes 
 ## Choose a connection
 
 - **Codex or Claude Code on a computer** — [SSH and stdio](DEPLOYMENT.md#ssh) keep the MCP token on the server.
-- **Claude on a phone or another remote client** — [a dedicated read-only HTTPS endpoint](DEPLOYMENT.md#duet) requires a client that can send a Bearer authorization header.
+- **OAuth clients** — Use [OAuth with automatic client registration and PKCE](FEATURES.md#oauth) on the primary HTTPS endpoint.
+- **Claude with a dedicated read-only token** — [a dedicated read-only HTTPS endpoint](DEPLOYMENT.md#duet) requires a client that can send a Bearer authorization header.
 - **A personal client without SSH** — [the primary HTTPS endpoint](DEPLOYMENT.md#https) grants the token holder access to all enabled tools, including deletion when writes are enabled.
 
 ## Privacy and limits
 
-All clients share one Apple Account. A token grants access to every service available on its endpoint. The server has no OAuth flow, per-user roles, or folder-level permissions. Your AI client receives the data returned by the tools. Keep `.env`, `secrets/`, and the `session` volume private.
+Clients connected to the same profile share one Apple Account. A token grants access to every service enabled for its scope. A new service can therefore expand access for existing clients. Use separate profiles for separate accounts. There are no folder-level permissions. Your AI client receives the data returned by the tools. Keep `.env`, `secrets/`, and the `session` volume private.
 
-Drive and Reminders use [pyicloud](https://github.com/timlaing/pyicloud). Changes to Apple’s web services or an expired session may require you to sign in again. Drive files are limited to 1 MB and email messages to 2 MB.
+Drive, Reminders, Notes, and Photos use [pyicloud](https://github.com/timlaing/pyicloud). Changes to Apple’s web services or an expired session may require you to sign in again. Drive files are limited to 1 MB and email messages to 2 MB.
 
 See the [operations guide](OPERATIONS.md) for tests, credential rotation, backups, and troubleshooting.

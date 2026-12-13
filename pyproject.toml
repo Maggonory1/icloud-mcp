@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "icloud-personal-mcp"
+version = "0.1.0"
+description = "Single-account iCloud MCP for a private Linux Docker server"
+requires-python = ">=3.12"
+dependencies = ["mcp==1.30.0", "pyicloud==2026.12.0", "caldav==3.7.0", "vobject==0.9.9", "requests>=2.33,<3", "uvicorn>=0.31,<1"]
+
+[project.optional-dependencies]
+test = ["pytest==9.0.2"]
+
+[project.scripts]
+icloud-mcp = "icloud_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

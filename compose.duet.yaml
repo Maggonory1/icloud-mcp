@@ -1,0 +1,12 @@
+# Optional read-only connector. See DEPLOYMENT.md before enabling.
+services:
+  mcp:
+    environment:
+      MCP_DUET_TOKEN_FILE: /run/secrets/duet_mcp_token
+      MCP_DUET_HOST: ${MCP_DUET_HOST:?Set MCP_DUET_HOST in .env}
+    secrets:
+      - duet_mcp_token
+
+secrets:
+  duet_mcp_token:
+    file: ./secrets/duet_mcp_token

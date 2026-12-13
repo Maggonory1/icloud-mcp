@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "icloud": {
+      "type": "http",
+      "url": "https://icloud-mcp.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${ICLOUD_MCP_TOKEN}"
+      }
+    }
+  }
+}

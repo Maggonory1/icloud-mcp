@@ -1,0 +1,6 @@
+# Merge this section into your Codex config. Set ICLOUD_MCP_TOKEN on the client.
+[mcp_servers.icloud]
+url = "https://icloud-mcp.example.com/mcp"
+bearer_token_env_var = "ICLOUD_MCP_TOKEN"
+startup_timeout_sec = 30
+tool_timeout_sec = 120

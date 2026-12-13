@@ -1,0 +1,13 @@
+duet.example.com {
+	handle /mcp {
+		request_body {
+			max_size 64KB
+		}
+		header Cache-Control "no-store"
+		rewrite * /duet/mcp
+		reverse_proxy 127.0.0.1:8765
+	}
+	handle {
+		respond 404
+	}
+}

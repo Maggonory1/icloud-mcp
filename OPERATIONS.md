@@ -1,8 +1,8 @@
-# Xizmat ko‘rsatish va muammolarni hal qilish
+# Maintenance and troubleshooting
 
-[Asosiy sahifa](README.md) · [O‘rnatish](DEPLOYMENT.md) · [Vositalar](TOOLS.md)
+[Home](README.md) · [Installation](DEPLOYMENT.md) · [Tool reference](TOOLS.md)
 
-## Tezkor tekshiruv
+## Check the service
 
 ```bash
 cd /opt/icloud-mcp
@@ -13,33 +13,37 @@ curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8765/mcp
 docker compose logs --tail=50 mcp
 ```
 
-`/health` uchun `{"status":"ok"}`, tokensiz `/mcp` uchun `401` kutiladi. Bular Apple hisobini tekshirmaydi. Mijozdan navbat bilan `mail_folders`, `calendar_list`, `contacts_addressbooks`, `drive_list` va `reminders_lists` ni sinang. Loglarni ulashishdan oldin manzillar, ID’lar, tokenlar va shaxsiy matnlarni olib tashlang.
+Expect `{"status":"ok"}` from `/health` and `401` from `/mcp` without a token. These checks cover the server and its authentication layer. To verify Apple access, call `mail_folders`, `calendar_list`, `contacts_addressbooks`, `drive_list`, and `reminders_lists` individually from your client. Remove addresses, IDs, tokens, and private content before sharing logs.
 
-| Alomat | Nima qilish kerak |
+| Symptom | What to check |
 |---|---|
-| SSH terminalda ishlaydi, MCP ishga tushmaydi | `ssh -T -o BatchMode=yes` bilan parolsiz tekshiring. Docker ruxsati va loyiha yo‘lini tekshiring. SSH ishga tushganda stdout’ga ortiqcha matn chiqmasin. [Windows misoli](DEPLOYMENT.md#ssh) |
-| HTTPS’da `401` | Mijoz yuborayotgan `Authorization: Bearer` sarlavhasini va aynan shu ulanish tokenini tekshiring. Duet va asosiy tokenlar farq qiladi |
-| `404` yoki `421` | Tashqi yo‘l `/mcp` bo‘lsin. DNS, Caddy sayti, `Host` va `MCP_DOMAIN` yoki `MCP_DUET_HOST` mosligini tekshiring. Duet saytida `/health` uchun `404` kutiladi |
-| `502` | Avval hostdagi `127.0.0.1:8765/health` ni tekshiring. Hostdagi Caddy `127.0.0.1:8765` ga, Compose Caddy `mcp:8000` ga ulanadi |
-| `Permission denied` | `stat -c '%u %a %n' secrets/*` bilan egasi 10001, rejimi 400 ekanini tekshiring. Fayllarni hammaga o‘qish uchun ochmang |
-| Mail ishlamaydi, Calendar ishlaydi | `ICLOUD_MAIL_USERNAME` ni tekshiring. IMAP uchun 993 portga chiquvchi aloqa kerak |
-| Drive yoki Reminders login so‘raydi | [Veb-sessiyani yangilang](DEPLOYMENT.md#web). `session` volume’i avvalgi Compose loyihasiga tegishli ekanini tekshiring |
-| 12 ta vosita ko‘rinadi | Duet uchun bu doimiy. Asosiy mijozda [yozishga ruxsatni](DEPLOYMENT.md#writes) tekshiring va qayta ulaning |
-| `Contact changed` | Joriy vCard va `etag` ni `contacts_get` bilan yana oling |
-| Yozish vaqtida aloqa uzildi | Holatni o‘qib, amal bajarilganini tekshiring. Ko‘r-ko‘rona takrorlash dublikat yaratishi mumkin |
+| SSH works in a terminal but MCP fails to start | Test passwordless login with `ssh -T -o BatchMode=yes`. Check Docker permissions and the project path. Make sure SSH startup scripts print nothing extra to stdout. See the [Windows example](DEPLOYMENT.md#ssh) |
+| HTTPS returns `401` | Verify the client’s `Authorization: Bearer` header and the token for this endpoint. Duet and the primary endpoint use separate tokens |
+| `404` or `421` | Use the external path `/mcp`. Check DNS, the Caddy site, the `Host` header, and `MCP_DOMAIN` or `MCP_DUET_HOST`. The Duet site intentionally returns `404` for `/health` |
+| `502` | Check `127.0.0.1:8765/health` on the host. Host Caddy connects to `127.0.0.1:8765`. Compose Caddy connects to `mcp:8000` |
+| `Permission denied` | Run `stat -c '%u %a %n' secrets/*`. On a standard installation, expect owner 10001 and mode 400. Keep secrets inaccessible to other users |
+| Mail fails while Calendar works | Check `ICLOUD_MAIL_USERNAME` and outbound IMAP connectivity on TCP port 993 |
+| Drive or Reminders requests a login | [Renew the web session](DEPLOYMENT.md#web). Verify that Compose still mounts the original project’s `session` volume |
+| Only 12 tools appear | Duet always exposes 12 tools. For the primary client, check [write access](DEPLOYMENT.md#writes) and reconnect |
+| `Contact changed` | Retrieve the latest vCard and `etag` with `contacts_get` |
+| The connection dropped during a write | Read the item again to see whether the change succeeded. Retrying immediately can create duplicates |
 
-## Parollar va tokenlarni yangilash
+## Rotate passwords and tokens
 
-**Ilova paroli.** [Apple Account](https://account.apple.com/) orqali yangisini yarating. Asosiy Apple paroli o‘zgarsa, [avvalgi ilova parollari bekor qilinadi](https://support.apple.com/en-us/102654). Serverda quyidagi skriptni ishga tushiring.
+### App-specific password
+
+Generate a new password through [Apple Account](https://account.apple.com/). Changing or resetting your primary Apple Account password [revokes all existing app-specific passwords](https://support.apple.com/en-us/102654). Run the following on the server.
 
 ```bash
 cd /opt/icloud-mcp
 bash scripts/update-mail-login.sh
 ```
 
-Pochta manzili o‘zgarmasa Enter bosing. Ilova parolini to‘rtta guruh shaklida kiriting. Skript konteynerni qayta yaratadi. Mail, Calendar va Contacts bitta ilova parolidan foydalanadi. Ularni tekshirib, eski parol hali faol bo‘lsa Apple hisobida bekor qiling.
+Press Enter to keep the current mail address. Enter the new app-specific password in four hyphen-separated groups. The script recreates the container. Mail, Calendar, and Contacts share this password. Verify all three services, then revoke the previous app-specific password if it is still active.
 
-**MCP tokeni.** Quyidagi misol asosiy tokenni almashtiradi. Duet uchun `token=secrets/duet_mcp_token` qatorini ishlating. Yangi qiymatni himoyalangan kanal bilan tegishli HTTPS mijozlariga yetkazing. SSH bridge qayta ulanganda serverdan yangi qiymatni o‘qiydi.
+### MCP token
+
+The example below rotates the primary token. To rotate the Duet token, change the assignment to `token=secrets/duet_mcp_token`. Run the commands as an administrator and transfer the new value to the affected HTTPS clients through a secure channel. The SSH bridge reads the new token on reconnect.
 
 ```bash
 cd /opt/icloud-mcp
@@ -58,13 +62,13 @@ cd /opt/icloud-mcp
 )
 ```
 
-Token oshkor bo‘lsa, darhol almashtiring. Ruxsatsiz kirish gumoni bo‘lsa, avval `docker compose stop mcp` bilan kirishni to‘xtating. Apple sessiyasi oshkor bo‘lsa, Apple hisobidan veb-sessiyalarni bekor qiling. Faqat MCP tokenini almashtirish Apple sessiyasini bekor qilmaydi.
+Rotate a leaked token immediately. If you suspect unauthorized access, run `docker compose stop mcp` first to stop incoming requests. If the Apple web session was exposed, revoke web sessions through your Apple Account. Rotating the MCP token alone leaves the Apple session active.
 
-## Zaxira, yangilash va to‘xtatish
+## Back up and update the server
 
-- Avval `git rev-parse HEAD` natijasini saqlang. `.env`, `secrets/`, `compose.override.yaml` va Caddy sozlamalarini shifrlangan joyga zaxiralang. Zaxirani Git’ga qo‘shmang.
-- Sessiyani zaxiralamasdan, tiklashdan keyin qayta login qilish mumkin. Agar saqlasangiz, `mcp` ni to‘xtating va `session` volume’ini maxfiy ma’lumot sifatida himoyalang. `docker compose down -v` volume’larni ham o‘chiradi. Oddiy yangilashda bu buyruq kerak emas.
-- Yangilashdan oldin o‘zgarishlarni ko‘ring. `compose.override.yaml` mahalliy fayl bo‘lgani uchun uni yangi `compose.duet.yaml` bilan solishtiring.
+- Save the output of `git rev-parse HEAD` before updating. Keep encrypted backups of `.env`, `secrets/`, `compose.override.yaml`, and your Caddy configuration outside Git.
+- You can skip the session backup and sign in again after restoring. To preserve the session, stop `mcp` before backing up the `session` volume and protect the backup as a secret. Avoid `docker compose down -v` during routine updates because it removes volumes.
+- Review incoming changes. Compare your local `compose.override.yaml` with the updated `compose.duet.yaml` before applying any Duet configuration changes.
 
 ```bash
 cd /opt/icloud-mcp
@@ -77,13 +81,17 @@ docker compose up -d --build --wait mcp
 curl -fsS http://127.0.0.1:8765/health
 ```
 
-Compose Caddy ham ishlatilsa, unga tegishli o‘zgarishlardan keyin `docker compose --profile public up -d --force-recreate --no-deps caddy` ni bajaring. Qaytarish kerak bo‘lsa, ishchi papka toza ekanini tekshirib, `git switch --detach <saqlangan-commit>` bilan oldingi kodni tanlang va konteynerni qayta yig‘ing. Keyin `git switch main` orqali asosiy tarmoqqa qaytish mumkin.
+If the Compose Caddy configuration changed, apply it with `docker compose --profile public up -d --force-recreate --no-deps caddy`.
 
-Vaqtincha to‘xtatish uchun `docker compose stop mcp`, qayta ishga tushirish uchun `docker compose up -d --wait mcp` ishlating. Ulanishni butunlay bekor qilish uchun mijozdagi MCP sozlamasini va tegishli Caddy saytini olib tashlang, Apple ilova parolini va veb-sessiyani bekor qiling. Boshqa xizmatlar foydalanadigan parollarni bekor qilishdan oldin ularning bog‘liqligini tekshiring.
+To roll back, check that your working tree is clean. Run `git switch --detach <saved-commit>` with the commit ID you saved, then rebuild the service with `docker compose up -d --build --wait mcp`. To return to the main branch, run `git switch main` and rebuild again.
 
-## Dasturchilar uchun testlar
+## Stop or retire the service
 
-Python 3.12 yoki yangiroq versiya kerak. Docker obrazi Python 3.13 ishlatadi. Quyidagi buyruqlarni loyiha papkasida bajaring.
+Run `docker compose stop mcp` to pause the service and `docker compose up -d --wait mcp` to start it again. To retire the connection, remove the MCP entry from each client, remove its Caddy site, and revoke the app-specific password and web session. Check whether other services rely on the same credentials before revoking them.
+
+## Run the tests
+
+Use Python 3.12 or later. The Docker image uses Python 3.13. Run the following commands from the project directory.
 
 ```bash
 python3 -m venv .venv
@@ -92,4 +100,4 @@ python -m pip install -e '.[test]'
 python -m pytest -q
 ```
 
-Testlar soxta ma’lumotlar bilan ishlaydi. Ular MCP avtorizatsiyasi, Duet va asosiy ulanishning ajratilishi, yozish ruxsatlari, IMAP o‘qish rejimi, kontaktlar, Drive yo‘llari, sana formati va xato matnlarida maxfiy ma’lumotlar chiqmasligini tekshiradi. Haqiqiy Apple hisobi bilan ishlashni alohida tekshiring.
+The tests use synthetic data. They cover MCP authentication, separation of the Duet and primary connections, write permissions, read-only IMAP behavior, contacts, Drive paths, timestamps, and redaction of provider errors. Verify access to a live Apple Account separately.

@@ -26,6 +26,7 @@ jobs:
             (.version | test("^[0-9]+[.][0-9]+[.][0-9]+$")) and
             (.packages | length == 1) and (.remotes == null) and
             .packages[0].registryType == "mcpb" and
+            .packages[0].version == .version and
             (.packages[0].fileSha256 | test("^[a-f0-9]{64}$"))' server.json
           version=$(jq -r '.version' server.json)
           url="https://github.com/$GITHUB_REPOSITORY/releases/download/v$version/icloud-mcp-$version.mcpb"

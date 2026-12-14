@@ -50,6 +50,7 @@ def main():
         "version": version,
         "packages": [{
             "registryType": "mcpb",
+            "version": version,
             "identifier": f"{REPO}/releases/download/v{version}/{output.name}",
             "fileSha256": digest,
             "transport": {"type": "stdio"},

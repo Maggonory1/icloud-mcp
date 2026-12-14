@@ -45,7 +45,4 @@ jobs:
           docker compose -f compose.yaml -f compose.owner.yaml -f compose.duet.yaml config -q
       - run: docker build -t icloud-mcp:ci .
       - name: Verify default stdio tool discovery offline
-        shell: bash
-        run: |
-          docker run --rm --network none -i icloud-mcp:ci python -m icloud_mcp stdio < tests/discovery.jsonl |
-            jq -se 'map(select(.id == 2))[0].result.tools | length == 12 and all(.[]; .annotations.readOnlyHint == true)'
+        run: python3 tests/discovery.py docker docker run --rm --network none -i icloud-mcp:ci python -m icloud_mcp stdio

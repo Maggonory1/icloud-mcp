@@ -19,10 +19,10 @@ On Windows, create the environment with `py -3.13 -m venv .venv` and activate it
 ```bash
 docker compose config -q
 docker build -t icloud-mcp-check .
-docker run --rm --network none -i icloud-mcp-check python -m icloud_mcp stdio < tests/discovery.jsonl
+python tests/discovery.py docker docker run --rm --network none -i icloud-mcp-check python -m icloud_mcp stdio
 ```
 
-Expect an initialization response and a list of 12 default read tools from the Docker image. Test discovery and the automated suite require no Apple account. Use mocks for provider calls and SMTP. Keep tests independent of local secrets, providers, and live mail delivery.
+The discovery check waits for initialization and verifies all 12 default read tools in the Docker image. Test discovery and the automated suite require no Apple account. Use mocks for provider calls and SMTP. Keep tests independent of local secrets, providers, and live mail delivery.
 
 ## Pull requests
 

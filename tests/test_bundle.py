@@ -24,15 +24,8 @@ def test_bundle_discovery(tmp_path):
     env["PYTHONPATH"] = str(tmp_path / "src")
     for feature in ("WRITES", "NOTES", "PHOTOS", "SEND"):
         env[f"ICLOUD_ENABLE_{feature}"] = "true"
-    process = subprocess.run(
-        [sys.executable, manifest["server"]["entry_point"]], cwd=tmp_path, env=env,
-        input=(ROOT / "tests/discovery.jsonl").read_bytes(), capture_output=True,
-        timeout=60, check=True,
+    subprocess.run(
+        [sys.executable, str(ROOT / "tests/discovery.py"), "bundle",
+         sys.executable, manifest["server"]["entry_point"]],
+        cwd=tmp_path, env=env, timeout=75, check=True,
     )
-    responses = [json.loads(line) for line in process.stdout.splitlines()]
-    tools = next(r["result"]["tools"] for r in responses if r.get("id") == 2)
-    assert {tool["name"] for tool in tools} == {
-        "mail_folders", "mail_search", "mail_read", "calendar_list", "calendar_events",
-        "contacts_addressbooks", "contacts_list", "contacts_get",
-    }
-    assert all(tool["annotations"]["readOnlyHint"] for tool in tools)

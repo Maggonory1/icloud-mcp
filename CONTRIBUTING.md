@@ -32,4 +32,4 @@ The discovery check waits for initialization and verifies all 12 default read to
 4. Review `git diff --cached`. Remove real account data, tokens, generated bundles, signed links, and local server settings.
 5. Open a pull request against `main` and check the CI results. Include only sanitized examples.
 
-The Registry checksum identifies the published artifact. When changing packaged files, follow the [release process](REGISTRY.md) and coordinate the version with the maintainer. Do not replace an existing published bundle.
+The Registry checksum identifies the published artifact. For changes to packaged files, refresh the pending checksum with `python scripts/build_bundle.py --preview` and commit `packaging/server.next.json`. Follow the [release process](REGISTRY.md) and coordinate the version with the maintainer. Do not replace an existing published bundle.

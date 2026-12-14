@@ -1,12 +1,14 @@
 # iCloud MCP
 
+- **Approve outgoing mail yourself.** Claude or Codex can prepare a message with attachments. Only you can send it from the owner dashboard.
+- **Keep Apple Accounts separate.** Each Docker Compose project has its own credentials, sessions and storage.
+- **Choose access per client.** Give Duet a read-only endpoint while your primary client manages calendars, contacts, files and reminders.
+
 [![CI](https://github.com/Maggonory1/icloud-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Maggonory1/icloud-mcp/actions/workflows/ci.yml)
 
-[MIT license](LICENSE) | [Security](SECURITY.md) | [Contributing](CONTRIBUTING.md) · [Releases](https://github.com/Maggonory1/icloud-mcp/releases) · [Changelog](CHANGELOG.md)
+[MIT license](LICENSE) | [Security](SECURITY.md) | [Contributing](CONTRIBUTING.md) | [Releases](https://github.com/Maggonory1/icloud-mcp/releases) | [Changelog](CHANGELOG.md)
 
-Use Codex or Claude to read iCloud Mail, manage calendars and contacts, work with iCloud Drive files, track reminders, browse Photos, and read or create Notes. This self-hosted Model Context Protocol (MCP) server runs in Docker on Linux and isolates each Apple Account in its own Docker Compose project. It is an independent project with no affiliation with Apple.
-
-**[Local desktop bundle and MCP Registry](REGISTRY.md)** offers eight read-only tools for Mail, Calendar, and Contacts over stdio. The table below covers the full Docker server.
+Run the self-hosted server on Linux with Docker for up to 32 tools across seven iCloud services. For local use, the [desktop bundle](REGISTRY.md) includes eight read-only Mail, Calendar and Contacts tools over stdio. This independent project has no affiliation with Apple.
 
 **[One-command setup and optional features](FEATURES.md)** · **[Client setup](DEPLOYMENT.md)** · **[All 32 tools](TOOLS.md)** · **[Maintenance and troubleshooting](OPERATIONS.md)**
 

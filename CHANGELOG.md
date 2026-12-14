@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Documented use cases, results and input fields for all 32 tools in MCP discovery.
+- Separated development bundle metadata from the published Registry entry.
+
 - Added GitHub Actions checks for Python, Docker, Compose, and offline tool discovery.
 - Added security reporting and contribution guides.
 - Packaged the v0.2.0 server with an eight-tool read-only desktop launcher and added a manual MCP Registry publishing workflow.

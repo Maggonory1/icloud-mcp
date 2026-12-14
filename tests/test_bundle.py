@@ -15,8 +15,8 @@ def test_bundle_discovery(tmp_path):
         [sys.executable, "scripts/build_bundle.py", "--check", "--output-dir", str(tmp_path)],
         cwd=ROOT, check=True,
     )
-    package = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))["packages"][0]
-    with ZipFile(tmp_path / package["identifier"].split("/")[-1]) as archive:
+    [bundle] = tmp_path.glob("*.mcpb")
+    with ZipFile(bundle) as archive:
         archive.extractall(tmp_path)
     manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["user_config"]["password"]["sensitive"] is True

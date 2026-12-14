@@ -237,3 +237,23 @@ def test_security_defaults(settings):
         http_app(settings, origin=URL, owner=settings.token)
     with pytest.raises(ValueError):
         http_app(settings, origin=URL, owner=OWNER, callbacks=["http://public.example.com/cb"])
+
+
+def test_tool_documentation(settings):
+    with server(settings) as client:
+        tools = request_tools(client, settings.token).json()["result"]["tools"]
+    assert len(tools) == 32
+    by_name = {tool["name"]: tool for tool in tools}
+    for tool in tools:
+        assert "Returns " in tool["description"], tool["name"]
+        for key, field in tool["inputSchema"]["properties"].items():
+            assert field.get("description"), (tool["name"], key)
+
+    def description(name, key):
+        return by_name[name]["inputSchema"]["properties"][key]["description"]
+
+    assert "mail_search" in description("mail_read", "uid")
+    assert "calendar_events" in description("calendar_delete", "uid")
+    assert "includes" in description("reminders_list", "completed")
+    assert "reopens" in description("reminders_update", "completed")
+    assert "pending_owner_approval" in by_name["mail_prepare_send"]["description"]

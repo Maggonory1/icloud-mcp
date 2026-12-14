@@ -12,15 +12,15 @@ from dataclasses import dataclass
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from .config import InputError
 
 
 class Attachment(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    filename: str
-    content_base64: str
+    filename: str = Field(description="Simple filename up to 120 characters without a directory path.")
+    content_base64: str = Field(description="Nonempty standard Base64 file content without a data URL prefix.")
 
 
 @dataclass(frozen=True)

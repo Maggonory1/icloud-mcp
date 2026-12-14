@@ -10,12 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/Maggonory1/icloud-mcp"
 NAME = "io.github.Maggonory1/icloud-mcp"
 MODULES = ("__init__", "__main__", "bridge", "config", "dav", "library", "mail",
-           "oauth", "outbox", "panel", "server", "web")
+           "oauth", "outbox", "panel", "server", "tool_docs", "web")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Compare against committed server.json")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="Verify the published or staged metadata")
+    mode.add_argument("--preview", action="store_true", help="Stage metadata for a future release")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist")
     args = parser.parse_args()
     version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
@@ -54,10 +56,17 @@ def main():
         }],
     }
     target = ROOT / "server.json"
-    if args.check:
-        if json.loads(target.read_text(encoding="utf-8")) != metadata:
-            raise SystemExit("Run python scripts/build_bundle.py and review server.json before release.")
+    preview = ROOT / "packaging/server.next.json"
+    current = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
+    if current.get("version") == version:
+        if current != metadata:
+            raise SystemExit("Published version differs. Bump both versions before building a preview.")
+    elif args.check:
+        if not preview.exists() or json.loads(preview.read_text(encoding="utf-8")) != metadata:
+            raise SystemExit("Run python scripts/build_bundle.py --preview and review packaging/server.next.json.")
     else:
+        if args.preview:
+            target = preview
         target.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"{digest}  {output.name}")
 

@@ -18,6 +18,12 @@ Use Codex or Claude to read iCloud Mail, manage calendars and contacts, work wit
 
 **The base configuration exposes 12 read-only tools.** With both optional libraries enabled, it exposes 18. Enable writes to reach 31 tools, then enable the owner-approved outbox to reach 32. The separate Duet endpoint always stays read-only. Reading mail preserves unread status. Only the signed-in owner can send a queued message from the web dashboard. No tool deletes email.
 
+## Explore on Glama
+
+[![iCloud MCP quality and maintenance score on Glama](https://glama.ai/mcp/servers/Maggonory1/icloud-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Maggonory1/icloud-mcp)
+
+Browse the [Glama listing](https://glama.ai/mcp/servers/Maggonory1/icloud-mcp) for the tool schema and quality checks. You can inspect the default read-only tools in [MCP Inspector](https://glama.ai/mcp/inspector) without providing Apple credentials. For personal data, connect to your own installation using the setup below.
+
 ## One-command installation
 
 On a Linux server with Docker Compose v2, Git, Bash, OpenSSL, and curl, run this command as an administrator from a directory without an existing `icloud-mcp-installer` checkout.

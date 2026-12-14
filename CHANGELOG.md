@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added GitHub Actions checks for Python, Docker, Compose, and offline tool discovery.
+- Added security reporting and contribution guides.
+- Packaged the v0.2.0 server with an eight-tool read-only desktop launcher and added a manual MCP Registry publishing workflow.
+
 - Added the MIT license to the repository, Python package metadata, and Docker build.
 - Added Glama maintainer metadata.
 

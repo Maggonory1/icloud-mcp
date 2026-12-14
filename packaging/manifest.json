@@ -1,0 +1,66 @@
+{
+  "manifest_version": "0.4",
+  "name": "icloud-mcp",
+  "display_name": "iCloud MCP",
+  "version": "0.2.0",
+  "description": "Read iCloud Mail, Calendar and Contacts locally. Uses an Apple app-specific password.",
+  "author": {
+    "name": "Maggonory1",
+    "url": "https://github.com/Maggonory1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Maggonory1/icloud-mcp"
+  },
+  "license": "MIT",
+  "server": {
+    "type": "uv",
+    "entry_point": "desktop.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "desktop.py"
+      ],
+      "env": {
+        "ICLOUD_USERNAME": "${user_config.account}",
+        "ICLOUD_MAIL_USERNAME": "${user_config.mail}",
+        "ICLOUD_APP_PASSWORD": "${user_config.password}"
+      }
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.12"
+    }
+  },
+  "user_config": {
+    "account": {
+      "type": "string",
+      "title": "Apple Account email",
+      "description": "Used for Calendar and Contacts.",
+      "required": true
+    },
+    "mail": {
+      "type": "string",
+      "title": "iCloud Mail address",
+      "description": "Full iCloud email address. Leave blank to use the Apple Account email.",
+      "required": false,
+      "default": ""
+    },
+    "password": {
+      "type": "string",
+      "title": "App-specific password",
+      "description": "Generate a dedicated app-specific password. Never enter your primary Apple password.",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}

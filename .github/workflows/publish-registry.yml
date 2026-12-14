@@ -1,0 +1,42 @@
+name: Publish to MCP Registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.repository == 'Maggonory1/icloud-mcp' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Fetch metadata for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/contents/server.json?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > server.json
+      - name: Verify the published GitHub release asset
+        run: |
+          jq -e '.name == "io.github.Maggonory1/icloud-mcp" and
+            (.version | test("^[0-9]+[.][0-9]+[.][0-9]+$")) and
+            (.packages | length == 1) and (.remotes == null) and
+            .packages[0].registryType == "mcpb" and
+            (.packages[0].fileSha256 | test("^[a-f0-9]{64}$"))' server.json
+          version=$(jq -r '.version' server.json)
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/v$version/icloud-mcp-$version.mcpb"
+          test "$(jq -r '.packages[0].identifier' server.json)" = "$url"
+          curl --proto '=https' -fsSL --retry 3 "$url" -o artifact.mcpb
+          echo "$(jq -r '.packages[0].fileSha256' server.json)  artifact.mcpb" | sha256sum -c -
+      - name: Verify and run the official publisher
+        run: |
+          curl -fsSL --retry 3 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.30/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
+          echo 'a0d546ee7d174b8c47465be5053df11992faf805cc13fb76720cb5c7b446247f  publisher.tar.gz' | sha256sum -c -
+          tar xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

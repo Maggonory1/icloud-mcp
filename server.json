@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Maggonory1/icloud-mcp",
+  "title": "iCloud MCP",
+  "description": "Read iCloud Mail, Calendar and Contacts locally over stdio with an Apple app-specific password.",
+  "repository": {
+    "url": "https://github.com/Maggonory1/icloud-mcp",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/Maggonory1/icloud-mcp/releases/download/v0.2.0/icloud-mcp-0.2.0.mcpb",
+      "fileSha256": "e2430a928ec266a5aa9aba76f14cc8f89dd1baa310419a1c0d0d4309189d7c0c",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

@@ -1,8 +1,12 @@
 # iCloud MCP
 
-[MIT license](LICENSE) · [Releases](https://github.com/Maggonory1/icloud-mcp/releases) · [Changelog](CHANGELOG.md)
+[![CI](https://github.com/Maggonory1/icloud-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Maggonory1/icloud-mcp/actions/workflows/ci.yml)
+
+[MIT license](LICENSE) | [Security](SECURITY.md) | [Contributing](CONTRIBUTING.md) · [Releases](https://github.com/Maggonory1/icloud-mcp/releases) · [Changelog](CHANGELOG.md)
 
 Use Codex or Claude to read iCloud Mail, manage calendars and contacts, work with iCloud Drive files, track reminders, browse Photos, and read or create Notes. This self-hosted Model Context Protocol (MCP) server runs in Docker on Linux and isolates each Apple Account in its own Docker Compose project. It is an independent project with no affiliation with Apple.
+
+**[Local desktop bundle and MCP Registry](REGISTRY.md)** offers eight read-only tools for Mail, Calendar, and Contacts over stdio. The table below covers the full Docker server.
 
 **[One-command setup and optional features](FEATURES.md)** · **[Client setup](DEPLOYMENT.md)** · **[All 32 tools](TOOLS.md)** · **[Maintenance and troubleshooting](OPERATIONS.md)**
 

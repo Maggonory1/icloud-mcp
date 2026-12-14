@@ -5,6 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "icloud-personal-mcp"
 version = "0.2.0"
+license = "MIT"
+license-files = ["LICENSE"]
 description = "Single-account iCloud MCP for a private Linux Docker server"
 requires-python = ">=3.12"
 dependencies = ["mcp==1.30.0", "pyicloud==2026.12.0", "caldav==3.7.0", "vobject==0.9.9", "requests>=2.33,<3", "uvicorn>=0.31,<1", "cryptography>=46,<52", "python-multipart>=0.0.20,<1"]

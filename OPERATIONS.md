@@ -29,6 +29,7 @@ Expect `{"status":"ok"}` from `/health` and `401` from `/mcp` without a token. T
 | Only 12 tools appear | Read-only connections expose 12 base tools and up to six additional Notes and Photos tools. Check the feature flags, [write access](DEPLOYMENT.md#writes), and OAuth scope. Reconnect the client |
 | The dashboard returns a login error | Verify the HTTPS domain, forwarded Host header, and profile-specific owner key. Sign in again after 15 minutes |
 | OAuth returns an invalid callback or target | Check the exact registered redirect and the resource URL including `/mcp`. Choose automatic registration (DCR) and verify the [allowlist](FEATURES.md#oauth) |
+| Duet approval card is missing or a draft was discarded | Check the [form requirements, result codes and connector refresh steps](DUET-MAIL.md). A submitted form with the checkbox off discards the draft |
 | SMTP delivery is unconfirmed | Verify outbound TCP 587, the full Mail address, and the app-specific password. Check whether the message was delivered before queueing it again |
 | `Contact changed` | Retrieve the latest vCard and `etag` with `contacts_get` |
 | The connection dropped during a write | Read the item again to see whether the change succeeded. Retrying immediately can create duplicates |

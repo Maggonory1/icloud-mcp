@@ -1,10 +1,10 @@
-# Reference for all 32 MCP tools
+# Reference for all 33 MCP tools
 
 [Home](README.md) · [Connections and permissions](DEPLOYMENT.md) · [Troubleshooting](OPERATIONS.md)
 
 In the tables below, `=` shows a default value and `?` marks an optional parameter. For paginated results, `limit` accepts 1 through 100 and `offset` starts at zero. Pass the returned `next_offset` as the next request’s `offset`. A value of `null` means you have reached the last page.
 
-Use the read tools to locate the exact item first. Copy IDs from the results and keep them with the correct account, folder, or list. Tools marked **Write** are available only on the primary connection with `ICLOUD_ENABLE_WRITES=true`. Confirm the name and location of an item before deleting it.
+Use the read tools to locate the exact item first. Copy IDs from the results and keep them with the correct account, folder, or list. Tools marked **Write** require `ICLOUD_ENABLE_WRITES=true` on the primary connection. Only the two [optional mail tools](DUET-MAIL.md) can also change state on Duet. `mail_send` is exclusive to Duet. Confirm the name and location of an item before deleting it.
 
 The base installation has 12 read tools and 11 optional write tools. [Notes and Photos](FEATURES.md#libraries) add six read tools and two write tools. [Owner-approved mail](FEATURES.md#mail) adds a single queueing tool. OAuth clients also need write scope to see write tools.
 
@@ -15,7 +15,8 @@ The base installation has 12 read tools and 11 optional write tools. [Notes and 
 | `mail_folders` | None | Folders in IMAP LIST format |
 | `mail_search` | `mailbox="INBOX"`, `subject=""`, `sender=""`, `unseen=false`, `limit=20`, `offset=0` | Message headers and UIDs, highest UID first |
 | `mail_read` | `uid`, `mailbox="INBOX"` | Message body, content type, and attachment names |
-| `mail_prepare_send` | `to`, `subject`, `body`, `attachments?` | **Write** · Queue a message for review, without sending it |
+| `mail_prepare_send` | `to`, `subject`, `body`, `attachments?` | **Write** · Queue for review on the primary endpoint or enabled Duet queue. Returns an ID and `sent=false` |
+| `mail_send` | `draft_id` | **Write, Duet only** · Ask for one-time form approval. Returns submission status, a discard reason, or a request for owner review |
 
 To find the five most recent unread messages, call `mail_search` with these arguments.
 
@@ -30,6 +31,8 @@ Choose a `uid` from the returned `messages` and call `mail_read` in the same fol
 - The full message must fit within 2,000,000 bytes. The response includes up to 100,000 body characters. Check `body_truncated` to see whether any text was omitted. HTML is returned as text. Attachment contents are unavailable.
 
 ### Send with an attachment
+
+For [inline approval](DUET-MAIL.md), prepare a short message to `review@example.invalid` without attachments. Pass the returned `id` as `draft_id` to `mail_send`. Check the box and submit to get `approval_test_passed` with `sent=false`. Never retry an uncertain submission automatically.
 
 Enable [owner-approved SMTP](FEATURES.md#mail). To prepare an email containing a file with the text “Hello”, call `mail_prepare_send` with the following arguments. Replace the example recipient before testing with a real account.
 

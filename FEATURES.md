@@ -129,10 +129,12 @@ curl -fsS https://personal.example.com/.well-known/oauth-protected-resource/mcp
 curl -fsS https://personal.example.com/.well-known/oauth-authorization-server
 ```
 
-Existing static Bearer tokens continue to work. Disconnecting an OAuth client does not invalidate a separate static token. The read-only Duet hostname uses its dedicated token. Use the primary hostname for OAuth.
+Existing static Bearer tokens continue to work. Disconnecting an OAuth client does not invalidate a separate static token. The dedicated Duet hostname uses its dedicated token. Use the primary hostname for OAuth.
 
 <a id="mail"></a>
 ## Send an email with attachments
+
+For [Claude Duet in-chat approval](DUET-MAIL.md), enable the queue and inline switches after setting up the owner dashboard. Attachments always require dashboard review.
 
 Enable the dashboard first. The following two switches enable general writes and the outbound queue for this profile. Review the other [write permissions](DEPLOYMENT.md#writes) before enabling them.
 
@@ -147,4 +149,4 @@ Recreate the service and reconnect the MCP client. Use the full iCloud Mail emai
 2. Open `/admin` independently. Check the sender, recipient, subject, and entire body. Review each attachment’s name, size, and SHA-256 digest. Download only files you trust.
 3. Choose **Approve and send** to submit the exact queued message or **Discard** to reject it. SMTP acceptance does not guarantee delivery.
 
-The queue holds at most ten messages in memory. Messages expire after ten minutes and disappear on restart. Approval consumes the entry before SMTP submission. If the connection fails, check delivery before preparing another copy. No background retry runs. To disable outbound email, set `ICLOUD_ENABLE_SEND=false` and recreate the service.
+The queue holds at most ten messages in memory. Messages expire after ten minutes and disappear on restart. Approval consumes the entry before SMTP submission. If the connection fails, check delivery before preparing another copy. No background retry runs. To disable outbound email, turn off both Duet mail switches, set `ICLOUD_ENABLE_SEND=false` and recreate the service.

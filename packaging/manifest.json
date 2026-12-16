@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "icloud-mcp",
   "display_name": "iCloud MCP",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Read iCloud Mail, Calendar and Contacts locally. Uses an Apple app-specific password.",
   "author": {
     "name": "Maggonory1",

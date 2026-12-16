@@ -1,4 +1,4 @@
-"""Short-lived messages. Only the authenticated owner panel can submit SMTP mail."""
+"""Short-lived messages. One-time review via the owner panel or a Duet form."""
 import base64
 import binascii
 import hashlib
@@ -29,6 +29,7 @@ class Pending:
     expires: float
     body: str
     files: tuple
+    duet: bool = False
 
 
 class Outbox:
@@ -36,6 +37,7 @@ class Outbox:
         self.settings = settings
         self.lock = threading.Lock()
         self.pending = {}
+        self.reviewing = set()
 
     def prune(self):
         for key, item in list(self.pending.items()):
@@ -49,6 +51,13 @@ class Outbox:
 
     def prepare(self, to: str, subject: str, body: str,
                 attachments: list[Attachment] | None = None) -> dict[str, object]:
+        return self._prepare(to, subject, body, attachments, False)
+
+    def prepare_duet(self, to: str, subject: str, body: str,
+                     attachments: list[Attachment] | None = None) -> dict[str, object]:
+        return self._prepare(to, subject, body, attachments, True)
+
+    def _prepare(self, to, subject, body, attachments, duet):
         self.settings.require_write()
         self.settings.require_dav()
         if not self.settings.send:
@@ -85,7 +94,7 @@ class Outbox:
             self.prune()
             if len(self.pending) >= 10:
                 raise InputError("Outbox full. Review pending messages in the owner panel.")
-            self.pending[key] = Pending(msg, time.monotonic() + 600, body, tuple(files))
+            self.pending[key] = Pending(msg, time.monotonic() + 600, body, tuple(files), duet)
         return {"id": key, "status": "pending_owner_approval", "sent": False, "expires_in": 600}
 
     def resolve(self, key, approve):
@@ -99,6 +108,8 @@ class Outbox:
         self.settings.require_write()
         if not self.settings.send:
             raise InputError("Outbound mail is disabled.")
+        if str(item.message["To"]).lower().endswith(".invalid"):
+            raise InputError("Test addresses cannot receive mail.")
         item.message["Date"] = formatdate(usegmt=True)
         with smtplib.SMTP("smtp.mail.me.com", 587, timeout=25) as smtp:
             smtp.starttls(context=ssl.create_default_context())

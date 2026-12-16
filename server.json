@@ -7,13 +7,13 @@
     "url": "https://github.com/Maggonory1/icloud-mcp",
     "source": "github"
   },
-  "version": "0.2.1",
+  "version": "0.3.0",
   "packages": [
     {
       "registryType": "mcpb",
-      "version": "0.2.1",
-      "identifier": "https://github.com/Maggonory1/icloud-mcp/releases/download/v0.2.1/icloud-mcp-0.2.1.mcpb",
-      "fileSha256": "970f36bb0a143c38e71c5aacabe3c03839bca4c293e20414610481f174fd07a0",
+      "version": "0.3.0",
+      "identifier": "https://github.com/Maggonory1/icloud-mcp/releases/download/v0.3.0/icloud-mcp-0.3.0.mcpb",
+      "fileSha256": "925e9ea32d374e85fd6fdb2076476829f7a93e5890e9b19cfc1d4614e1836684",
       "transport": {
         "type": "stdio"
       }

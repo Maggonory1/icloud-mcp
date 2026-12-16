@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## [0.3.0](https://github.com/Maggonory1/icloud-mcp/releases/tag/v0.3.0) — 2026-12-16
+
+### Approve email in Claude Duet
+
+This release adds optional in-chat approval to the self-hosted server. Duet remains read-only until you enable mail. Choose dashboard review or let a trusted client request one-time approval for a short plain-text message.
+
+- Review the full draft, check **Send this email once** and submit. An unchecked box, cancellation or decline discards the draft.
+- Attachments, long messages and clients without form support use the owner dashboard.
+- Try the confirmation flow with `review@example.invalid` without contacting SMTP.
+- The desktop MCPB bundle continues to expose eight read-only tools.
+
+**Before enabling inline approval**, protect the Duet token like a sending credential. The server trusts the authenticated client's form response. Keep inline approval off if you need independent owner sign-in.
+
+Follow the [English setup and troubleshooting guide](https://github.com/Maggonory1/icloud-mcp/blob/v0.3.0/DUET-MAIL.md) to upgrade Compose, refresh the connector and test safely. See [all 33 tools](https://github.com/Maggonory1/icloud-mcp/blob/v0.3.0/TOOLS.md) and [desktop installation](https://github.com/Maggonory1/icloud-mcp/blob/v0.3.0/REGISTRY.md).
+
 ## [0.2.1](https://github.com/Maggonory1/icloud-mcp/releases/tag/v0.2.1) — 2026-12-14
 
 ### What changed

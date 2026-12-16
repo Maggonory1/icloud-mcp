@@ -257,3 +257,68 @@ def test_tool_documentation(settings):
     assert "includes" in description("reminders_list", "completed")
     assert "reopens" in description("reminders_update", "completed")
     assert "pending_owner_approval" in by_name["mail_prepare_send"]["description"]
+
+
+@pytest.mark.parametrize("allow_mail", [False, True])
+def test_duet_review_access_only(settings, monkeypatch, allow_mail):
+    monkeypatch.setenv("ICLOUD_DUET_MAIL_QUEUE", str(allow_mail))
+    duet_token = "b" * 64
+    app = http_app(settings, duet_token, "cloud.example.com", origin=URL, owner=OWNER)
+    with TestClient(app, base_url=URL, follow_redirects=False) as c:
+        headers = {"Authorization": "Bearer " + duet_token, "Accept": "application/json, text/event-stream"}
+
+        def rpc(method, **params):
+            return c.post(
+                "/duet/mcp",
+                headers=headers,
+                json={"id": 1, "jsonrpc": "2.0", "method": method, "params": params},
+            ).json()
+
+        tools = rpc("tools/list")["result"]["tools"]
+        assert {t["name"] for t in tools if not t["annotations"]["readOnlyHint"]} == (
+            {"mail_prepare_send"} if allow_mail else set()
+        )
+        assert rpc("tools/call", name="drive_delete", arguments={})["result"]["isError"]
+        result = rpc(
+            "tools/call",
+            name="mail_prepare_send",
+            arguments={"to": "test@example.org", "subject": "TEST", "body": "Example"},
+        )["result"]
+        if not allow_mail:
+            assert result["isError"]
+            return
+        assert result["structuredContent"]["sent"] is False
+        key = result["structuredContent"]["id"]
+        assert (
+            c.post("/admin", headers={"Origin": URL}, data={"action": "send", "id": key}).status_code == 403
+        )
+        csrf_token = login(c)
+        assert "test@example.org" in c.get("/admin").text
+        assert action(c, action="discard", id=key, csrf=csrf_token).status_code == 303
+        assert "test@example.org" not in c.get("/admin").text
+
+
+def test_duet_inline_requires_queue(settings, monkeypatch):
+    monkeypatch.setenv("ICLOUD_DUET_MAIL_INLINE", "true")
+    monkeypatch.setenv("ICLOUD_DUET_MAIL_QUEUE", "false")
+    with pytest.raises(ValueError, match="requires the Duet mail review queue"):
+        http_app(settings, "b" * 64, "duet.example.org", origin=URL, owner=OWNER)
+
+
+def test_duet_queue_requires_owner_outbox(settings, monkeypatch):
+    from dataclasses import replace
+
+    monkeypatch.setenv("ICLOUD_DUET_MAIL_QUEUE", "true")
+    with pytest.raises(ValueError, match="requires the owner outbox"):
+        http_app(replace(settings, send=False), "b" * 64, "duet.example.org", origin=URL, owner=OWNER)
+
+
+def test_reserved_address_never_reaches_smtp(settings, monkeypatch):
+    smtp = MagicMock()
+    monkeypatch.setattr("icloud_mcp.outbox.smtplib.SMTP", smtp)
+    box = Outbox(settings)
+    key = box.prepare("review@example.INVALID", "Test", "Test message")["id"]
+    with pytest.raises(InputError, match="Test addresses"):
+        box.resolve(key, True)
+    assert key not in box.snapshot()
+    smtp.assert_not_called()

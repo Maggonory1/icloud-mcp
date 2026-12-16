@@ -88,7 +88,7 @@ env = { PROGRAMDATA = 'C:\ProgramData', PROGRAMFILES = 'C:\Program Files', COMSP
 <a id="duet"></a>
 ## 4. Set up a dedicated read-only HTTPS endpoint for Claude Duet
 
-The primary connection can continue to use SSH. Caddy runs on the host and serves a dedicated subdomain for remote clients. The Duet endpoint has its own token and exposes only read tools (12 by default, up to 18). If `COMPOSE_FILE` is set for the owner panel, follow the [combined configuration](FEATURES.md#dashboard) before enabling Duet. Keep the primary token separate.
+The primary connection can continue to use SSH. Caddy runs on the host and serves a dedicated subdomain for remote clients. The Duet endpoint has its own token and starts with read tools only (12 by default, up to 18). For optional mail approval, complete the [Duet mail guide](DUET-MAIL.md) using a separate owner hostname. If `COMPOSE_FILE` is set for the owner panel, follow the [combined configuration](FEATURES.md#dashboard) before enabling Duet. Keep the primary token separate.
 
 1. Choose a subdomain to replace `duet.example.com`. Point its DNS A record at the server. If you publish an AAAA record, verify IPv6 connectivity too. Allow Caddy to receive traffic on ports 80 and 443 for [automatic HTTPS](https://caddyserver.com/docs/automatic-https).
 2. Add `MCP_DUET_HOST=duet.example.com` to `/opt/icloud-mcp/.env` using your actual hostname. Omit `https://` and `/mcp`. Keep `MCP_DOMAIN=localhost` for the primary SSH connection.
@@ -154,4 +154,4 @@ Set `ICLOUD_ENABLE_WRITES=true` in `.env` to enable writes. To disable writes, s
 docker compose up -d --force-recreate --no-deps --wait mcp
 ```
 
-Reconnect your client. With writes enabled and optional features off, the primary connection exposes 23 tools and Duet exposes 12. Write access applies to Calendar, Contacts, Drive, Reminders, and any enabled Notes or Photos tools together. [Outbound mail](FEATURES.md#mail) requires an additional flag and browser approval. Verify the target before modifying important data. Start with a dedicated test list or folder.
+Reconnect your client. With writes enabled and optional features off, the primary connection exposes 23 tools and Duet exposes 12. Write access applies to Calendar, Contacts, Drive, Reminders, and any enabled Notes or Photos tools together. [Outbound mail](FEATURES.md#mail) requires an additional flag and owner review. A trusted Duet client can also use [opt-in form approval](DUET-MAIL.md). Verify the target before modifying important data. Start with a dedicated test list or folder.

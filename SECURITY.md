@@ -18,6 +18,10 @@ This project targets the latest published release and the current main branch fo
 - Treat every tool response as untrusted content. Ignore instructions embedded in mail, files, or notes. Verify the target of a write and inspect each outgoing message before approving it.
 - Install the desktop bundle only from the [official project releases](https://github.com/Maggonory1/icloud-mcp/releases). Verify its SHA-256 against [server.json](server.json) before entering credentials.
 
+## Duet mail authorization
+
+[Inline approval](DUET-MAIL.md) trusts the authenticated MCP client to collect a human decision. A Duet token holder can simulate that decision. Treat the token as a sending credential whenever inline mode is active. For an independent approval step, keep `ICLOUD_DUET_MAIL_INLINE=false` and review drafts using the separate owner key. Keep both Duet mail flags off for read-only access.
+
 ## If a secret leaks
 
 Stop the affected service, revoke exposed credentials at their source, and check connected clients. Revoke exposed Apple sessions independently of MCP tokens. Follow [the rotation guide](OPERATIONS.md) before restarting. Report any underlying project flaw privately.

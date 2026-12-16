@@ -1,20 +1,20 @@
 # iCloud MCP
 
-- **Approve outgoing mail yourself.** Claude or Codex can prepare a message with attachments. Only you can send it from the owner dashboard.
+- **Approve outgoing mail yourself.** Review drafts and attachments on the owner dashboard, or [approve a short email inside Claude Duet](DUET-MAIL.md).
 - **Keep Apple Accounts separate.** Each Docker Compose project has its own credentials, sessions and storage.
-- **Choose access per client.** Give Duet a read-only endpoint while your primary client manages calendars, contacts, files and reminders.
+- **Choose access per client.** Duet starts read-only. You can enable mail review while keeping calendar, contact and file changes on the primary connection.
 
 [![CI](https://github.com/Maggonory1/icloud-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Maggonory1/icloud-mcp/actions/workflows/ci.yml)
 
 [MIT license](LICENSE) | [Security](SECURITY.md) | [Contributing](CONTRIBUTING.md) | [Releases](https://github.com/Maggonory1/icloud-mcp/releases) | [Changelog](CHANGELOG.md)
 
-Run the self-hosted server on Linux with Docker for up to 32 tools across seven iCloud services. For local use, the [desktop bundle](REGISTRY.md) includes eight read-only Mail, Calendar and Contacts tools over stdio. This independent project has no affiliation with Apple.
+Run the self-hosted server on Linux with Docker for 33 distinct tools across two endpoints and seven iCloud services. For local use, the [desktop bundle](REGISTRY.md) includes eight read-only Mail, Calendar and Contacts tools over stdio. This independent project has no affiliation with Apple.
 
-**[One-command setup and optional features](FEATURES.md)** · **[Client setup](DEPLOYMENT.md)** · **[All 32 tools](TOOLS.md)** · **[Maintenance and troubleshooting](OPERATIONS.md)**
+**[One-command setup and optional features](FEATURES.md)** · **[Client setup](DEPLOYMENT.md)** · **[Duet mail guide](DUET-MAIL.md)** · **[All 33 tools](TOOLS.md)** · **[Maintenance and troubleshooting](OPERATIONS.md)**
 
 | Service | Read access | Optional write access | Authentication |
 |---|---|---|---|
-| Mail | List folders, search headers, read messages | Queue mail with attachments for owner approval | IMAP and SMTP with an app-specific password |
+| Mail | List folders, search headers, read messages | Queue mail for owner review or request one-time approval in Duet | IMAP and SMTP with an app-specific password |
 | Calendar | List calendars and events | Create, edit, and delete events | CalDAV with an app-specific password |
 | Contacts | List address books, search and read vCards | Create, edit, and delete contacts | CardDAV with an app-specific password |
 | Drive | Browse folders and read files | Upload new files, create folders, delete items | `pyicloud` web session |
@@ -22,7 +22,7 @@ Run the self-hosted server on Linux with Docker for up to 32 tools across seven 
 | Notes (opt-in) | List folders, browse and read unlocked notes | Create plain-text notes | `pyicloud` web session |
 | Photos (opt-in) | Browse albums, list assets, read small versions | Create albums | `pyicloud` web session |
 
-**The base configuration exposes 12 read-only tools.** With both optional libraries enabled, it exposes 18. Enable writes to reach 31 tools, then enable the owner-approved outbox to reach 32. The separate Duet endpoint always stays read-only. Reading mail preserves unread status. Only the signed-in owner can send a queued message from the web dashboard. No tool deletes email.
+**The base configuration exposes 12 read-only tools.** With both optional libraries enabled, it exposes 18. Enable writes to reach 31 tools, then enable the owner-approved outbox to reach 32. The separate Duet endpoint can optionally expose `mail_prepare_send` and the Duet-only `mail_send`. Inline approval trusts the client holding the Duet token. Reading mail preserves unread status. No tool deletes email.
 
 ## Explore on Glama
 
@@ -82,7 +82,7 @@ claude mcp add --scope user --transport stdio icloud -- ssh -T -o BatchMode=yes 
 
 - **Codex or Claude Code on a computer** — [SSH and stdio](DEPLOYMENT.md#ssh) keep the MCP token on the server.
 - **OAuth clients** — Use [OAuth with automatic client registration and PKCE](FEATURES.md#oauth) on the primary HTTPS endpoint.
-- **Claude with a dedicated read-only token** — [a dedicated read-only HTTPS endpoint](DEPLOYMENT.md#duet) requires a client that can send a Bearer authorization header.
+- **Claude Duet** — [a dedicated HTTPS endpoint](DEPLOYMENT.md#duet) uses a Bearer token. [Mail approval](DUET-MAIL.md) is optional.
 - **A personal client without SSH** — [the primary HTTPS endpoint](DEPLOYMENT.md#https) grants the token holder access to all enabled tools, including deletion when writes are enabled.
 
 ## Privacy and limits

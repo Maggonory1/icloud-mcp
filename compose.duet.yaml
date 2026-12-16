@@ -1,7 +1,9 @@
-# Optional read-only connector. See DEPLOYMENT.md before enabling.
+# Read-only by default. See DEPLOYMENT.md and DUET-MAIL.md.
 services:
   mcp:
     environment:
+      ICLOUD_DUET_MAIL_QUEUE: ${ICLOUD_DUET_MAIL_QUEUE:-false}
+      ICLOUD_DUET_MAIL_INLINE: ${ICLOUD_DUET_MAIL_INLINE:-false}
       MCP_DUET_TOKEN_FILE: /run/secrets/duet_mcp_token
       MCP_DUET_HOST: ${MCP_DUET_HOST:?Set MCP_DUET_HOST in .env}
     secrets:

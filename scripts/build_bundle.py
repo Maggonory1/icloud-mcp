@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/Maggonory1/icloud-mcp"
 NAME = "io.github.Maggonory1/icloud-mcp"
 MODULES = ("__init__", "__main__", "bridge", "config", "dav", "library", "mail",
-           "oauth", "outbox", "panel", "server", "tool_docs", "web")
+           "inline_mail", "oauth", "outbox", "panel", "server", "tool_docs", "web")
 
 
 def main():
